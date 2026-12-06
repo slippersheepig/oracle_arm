@@ -4,16 +4,19 @@ on:
   pull_request:
     types: [opened, synchronize]
 
-permissions: write-all
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
   merge:
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Merge PR
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Enable auto-merge for Dependabot PR
         env:
-          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
-        run: |
-          PR_NUMBER=$(jq -r .pull_request.number < "$GITHUB_EVENT_PATH")
-          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --merge --delete-branch
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: gh pr merge "${{ github.event.pull_request.number }}" --auto --merge --delete-branch
