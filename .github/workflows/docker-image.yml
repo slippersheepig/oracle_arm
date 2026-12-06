@@ -2,8 +2,10 @@ name: Build and Publish Docker Images
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["main"]
+  workflow_run:
+    workflows: ["Auto Merge Dependabot PRs"]
+    types:
+      - completed
 
 permissions:
   contents: read
